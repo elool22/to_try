@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:totry/Componant/TextFormField2.dart';
+
 
 class AddCategory extends StatefulWidget {
   const AddCategory({super.key});
@@ -20,9 +22,12 @@ class _AddCategoryState extends State<AddCategory> {
     // Call the user's CollectionReference to add a new user
     return categories
         .add({
-          'name': name.text, // John Doe
-           
+          'name': name.text,
+          "id":FirebaseAuth.instance.currentUser!.uid
+          // John Doe
+
         })
+
         .then((value) => print("User Added"))
         .catchError((error) => print("Failed to add user: $error"));
   }
@@ -43,12 +48,29 @@ class _AddCategoryState extends State<AddCategory> {
               ),
             ),
             MaterialButton(
-              onPressed: () {
-                addUser();
+              onPressed: () async {
+                final newName = name.text.trim();
+                if (newName.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Please enter a name')),
+                  );
+                  return;
+                }
+
+                DocumentReference docRef = await categories.add({
+                  'name': newName,
+                  'id': FirebaseAuth.instance.currentUser!.uid,
+                });
+
+                print("Category Added with ID: ${docRef.id}");
+
+                Navigator.of(context).pop();
               },
+
               child: Text("Add"),
               color: Colors.grey,
             ),
+
           ],
         ),
       ),

@@ -5,6 +5,7 @@ import 'package:totry/auth/login.dart';
 import 'package:totry/auth/SignUp.dart';
 import '69homepage.dart';
 import 'categories/add.dart';
+import 'note/view.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,8 +34,6 @@ class _MyAppState extends State<MyApp> {
   }
 
   @override
-
-
   Widget build(BuildContext context) {
     return MaterialApp(
       theme: ThemeData(

@@ -20,36 +20,72 @@ class _LoginState extends State<Login> {
   final GoogleSignIn _googleSignIn = GoogleSignIn();
 
   Future signInWithGoogle() async {
-    // Sign out first to force account selection
-    await _googleSignIn.signOut();
-
-    // Trigger the authentication flow
+    await _googleSignIn.signOut(); // لضمان اختيار الحساب من الأول
     final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
 
     if (googleUser == null) {
-      // User canceled the sign-in
       throw Exception("Google sign-in cancelled");
     }
 
-    // Obtain the auth details from the request
     final GoogleSignInAuthentication googleAuth =
         await googleUser.authentication;
 
-    // Create a new credential
     final credential = GoogleAuthProvider.credential(
       accessToken: googleAuth.accessToken,
       idToken: googleAuth.idToken,
     );
 
-    // Sign in with Firebase
     return await FirebaseAuth.instance.signInWithCredential(credential);
+  }
+
+  // 🔥 دالة بسيطة لعرض Dialog تحميل أنيق
+  void showLoadingDialog(
+    BuildContext context, {
+    String message = "Loading...",
+  }) {
+    showDialog(
+      context: context,
+      barrierDismissible: false, // المستخدم ما يقفلهاش بإيده
+      builder: (context) {
+        return Dialog(
+          backgroundColor: Colors.black.withOpacity(0.7),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircularProgressIndicator(
+                  color: Colors.cyan,
+                  strokeWidth: 5,
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  message,
+                  style: const TextStyle(color: Colors.white, fontSize: 16),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // 🔥 دالة لغلق الـ Dialog بعد التحميل
+  void hideLoadingDialog(BuildContext context) {
+    if (Navigator.canPop(context)) {
+      Navigator.pop(context);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        padding: EdgeInsets.all(15),
+        padding: const EdgeInsets.all(15),
         child: ListView(
           children: [
             Form(
@@ -57,37 +93,37 @@ class _LoginState extends State<Login> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Customerlogo(),
-                  SizedBox(height: 20),
-                  Text(
+                   Customerlogo(),
+                  const SizedBox(height: 20),
+                  const Text(
                     "Login",
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 30),
                   ),
-                  Text(
+                  const Text(
                     "Login To Continue Using The App",
                     style: TextStyle(color: Colors.grey),
                   ),
-                  SizedBox(height: 20),
-                  Text(
+                  const SizedBox(height: 20),
+                  const Text(
                     "Email",
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   CustomTextForm(
                     hinttext: "Enter your Email",
                     mycontroller: Email,
                   ),
-                  SizedBox(height: 15),
-                  Text(
+                  const SizedBox(height: 15),
+                  const Text(
                     "Password",
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   CustomTextForm(
                     hinttext: "Enter Your Password",
                     mycontroller: Password,
                   ),
-                  SizedBox(height: 6),
+                  const SizedBox(height: 6),
                   InkWell(
                     onTap: () async {
                       if (Email.text == "") {
@@ -96,7 +132,7 @@ class _LoginState extends State<Login> {
                           dialogType: DialogType.error,
                           animType: AnimType.rightSlide,
                           title: 'Error',
-                          desc: 'write your mail',
+                          desc: 'Write your email first',
                         ).show();
                         return;
                       }
@@ -105,33 +141,32 @@ class _LoginState extends State<Login> {
                         await FirebaseAuth.instance.sendPasswordResetEmail(
                           email: Email.text,
                         );
-                      AwesomeDialog(
-                        context: context,
-                        dialogType: DialogType.success,
-                        animType: AnimType.rightSlide,
-                        title: 'Change Password',
-                        desc: 'Re-password link is done',
-                      ).show();
+                        AwesomeDialog(
+                          context: context,
+                          dialogType: DialogType.success,
+                          animType: AnimType.rightSlide,
+                          title: 'Change Password',
+                          desc: 'Reset password link sent to your email',
+                        ).show();
                       } catch (e) {
                         AwesomeDialog(
-                        context: context,
-                        dialogType: DialogType.error,
-                        animType: AnimType.rightSlide,
-                        title: 'Change Password',
-                        desc: 'Your mail is not exist',
-                      ).show();
+                          context: context,
+                          dialogType: DialogType.error,
+                          animType: AnimType.rightSlide,
+                          title: 'Error',
+                          desc: 'Email does not exist',
+                        ).show();
                       }
-
                     },
                     child: Container(
                       alignment: Alignment.topRight,
-                      child: const Text("forget Password?"),
+                      child: const Text("Forget Password?"),
                     ),
                   ),
                 ],
               ),
             ),
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             MaterialButton(
               height: 50,
               shape: RoundedRectangleBorder(
@@ -139,12 +174,16 @@ class _LoginState extends State<Login> {
               ),
               color: Colors.cyan,
               onPressed: () async {
+                showLoadingDialog(context, message: "Signing in...");
                 try {
                   final credential = await FirebaseAuth.instance
                       .signInWithEmailAndPassword(
                         password: Password.text,
                         email: Email.text,
                       );
+
+                  hideLoadingDialog(context);
+
                   if (credential.user!.emailVerified) {
                     Navigator.of(context).pushReplacementNamed("homepage");
                   } else {
@@ -163,16 +202,31 @@ class _LoginState extends State<Login> {
                     ).show();
                   }
                 } on FirebaseAuthException catch (e) {
+                  hideLoadingDialog(context);
+
+                  String message = '';
                   if (e.code == 'user-not-found') {
-                    print('No user found for that email.');
+                    message = 'No user found for that email.';
                   } else if (e.code == 'wrong-password') {
-                    print('Wrong password provided for that user.');
+                    message = 'Wrong password provided.';
+                  } else {
+                    message = e.message ?? 'An unknown error occurred.';
                   }
+
+                  AwesomeDialog(
+                    context: context,
+                    dialogType: DialogType.error,
+                    title: 'Login Failed',
+                    desc: message,
+                  ).show();
                 }
               },
-              child: const Text("Login"),
+              child: const Text(
+                "Login",
+                style: TextStyle(color: Colors.white, fontSize: 17),
+              ),
             ),
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             MaterialButton(
               height: 50,
               shape: RoundedRectangleBorder(
@@ -180,46 +234,62 @@ class _LoginState extends State<Login> {
               ),
               color: Colors.cyan,
               onPressed: () async {
+                showLoadingDialog(
+                  context,
+                  message: "Signing in with Google...",
+                );
                 try {
                   final userCredential = await signInWithGoogle();
+                  hideLoadingDialog(context);
                   print("✅ Signed in: ${userCredential.user?.displayName}");
                   Navigator.of(context).pushReplacementNamed("homepage");
                 } catch (e) {
+                  hideLoadingDialog(context);
                   print("❌ Google sign-in error: $e");
+                  AwesomeDialog(
+                    context: context,
+                    dialogType: DialogType.error,
+                    title: 'Google Sign-In Failed',
+                    desc: e.toString(),
+                  ).show();
                 }
               },
-              child: const Text("Sign with Google"),
+              child: const Text(
+                "Sign in with Google",
+                style: TextStyle(color: Colors.white, fontSize: 17),
+              ),
             ),
-            SizedBox(height: 20),
-            Center(child: Text("..............or...............")),
-            SizedBox(height: 100),
+            const SizedBox(height: 20),
+            const Center(child: Text("..............or...............")),
+            const SizedBox(height: 100),
             Row(
               children: [
                 IconButton(
                   onPressed: () {},
-                  icon: Icon(Icons.facebook),
+                  icon: const Icon(Icons.facebook),
                   iconSize: 50,
                   color: Colors.blue,
                 ),
                 IconButton(
                   onPressed: () {},
-                  icon: Icon(Icons.apple),
+                  icon: const Icon(Icons.apple),
                   iconSize: 50,
                   color: Colors.black,
                 ),
               ],
             ),
-            SizedBox(height: 60),
+            const SizedBox(height: 60),
             InkWell(
               onTap: () {
                 Navigator.of(context).pushReplacementNamed("SignUp");
               },
               child: Center(
                 child: Row(
-                  children: [
-                    Text("Don't Have an account ?"),
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: const [
+                    Text("Don't have an account?"),
                     Text(
-                      "  SignUp",
+                      "  Sign Up",
                       style: TextStyle(
                         color: Colors.blue,
                         fontWeight: FontWeight.bold,
