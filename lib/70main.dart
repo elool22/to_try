@@ -6,6 +6,7 @@ import 'package:totry/auth/SignUp.dart';
 import '69homepage.dart';
 import 'categories/add.dart';
 import 'note/view.dart';
+import '71Filter.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -47,16 +48,17 @@ class _MyAppState extends State<MyApp> {
         ),
       ),
       debugShowCheckedModeBanner: false,
-      home:
-          (FirebaseAuth.instance.currentUser != null &&
-              FirebaseAuth.instance.currentUser!.emailVerified)
-          ? HomePage()
-          : Login(),
+      home: UserFilterPage(),
+      //     (FirebaseAuth.instance.currentUser != null &&
+      //         FirebaseAuth.instance.currentUser!.emailVerified)
+      //     ? HomePage()
+      //     : Login(),
       routes: {
         "Login": (context) => Login(),
         "SignUp": (context) => SignUp(),
         "homepage": (context) => HomePage(),
         "addcategory": (context) => AddCategory(),
+        "filter":(comtext)=> UserFilterPage(),
       },
     );
   }

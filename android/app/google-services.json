@@ -37,6 +37,13 @@
             {
               "client_id": "177079387021-m1otrde9j22lr352ruobhdc1jfr3tver.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "177079387021-8pfjs6ofnd1o061edcogukm0loqv34j4.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.totry"
+              }
             }
           ]
         }

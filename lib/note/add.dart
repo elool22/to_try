@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:totry/Componant/TextFormField2.dart';
+import 'package:totry/note/view.dart';
 
 class AddNote extends StatefulWidget {
   final String docid; // id الخاص بالـ category اللي هندخل جواها note
@@ -26,7 +27,7 @@ class _AddNoteState extends State<AddNote> {
       CollectionReference notesRef = FirebaseFirestore.instance
           .collection('categories')
           .doc(widget.docid)
-          .collection('notes');
+          .collection('note');
 
       await notesRef.add({
         'note': note.text.trim(),
@@ -35,9 +36,8 @@ class _AddNoteState extends State<AddNote> {
       });
 
       // بعد الإضافة نرجع للصفحة الرئيسية
-      Navigator.of(
-        context,
-      ).pushNamedAndRemoveUntil("homepage", (route) => false);
+      Navigator.of(context).pop();
+
     } catch (e) {
       print("Error adding note: $e");
       ScaffoldMessenger.of(

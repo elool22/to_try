@@ -67,4 +67,5 @@ class DefaultFirebaseOptions {
     iosClientId: '177079387021-8pfjs6ofnd1o061edcogukm0loqv34j4.apps.googleusercontent.com',
     iosBundleId: 'com.example.totry',
   );
+
 }

@@ -30,7 +30,7 @@ class _HomePageState extends State<HomePage> {
           IconButton(
             onPressed: () async {
               GoogleSignIn googleSignIn = GoogleSignIn();
-              googleSignIn.disconnect();
+              await googleSignIn.disconnect();
               await FirebaseAuth.instance.signOut();
               Navigator.of(
                 context,
@@ -64,7 +64,6 @@ class _HomePageState extends State<HomePage> {
                 if (snapshot.hasError) {
                   return Center(child: Text("Error loading data"));
                 }
-
                 if (!snapshot.hasData) {
                   // شكل تحميل أنيق
                   return Center(
@@ -76,9 +75,7 @@ class _HomePageState extends State<HomePage> {
                           width: 60,
                           child: CircularProgressIndicator(
                             strokeWidth: 6,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              Colors.teal,
-                            ),
+                            valueColor: AlwaysStoppedAnimation(Colors.teal),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -94,9 +91,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                   );
                 }
-
                 var data = snapshot.data!.docs;
-
                 return GridView.builder(
                   itemCount: data.length,
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -106,10 +101,10 @@ class _HomePageState extends State<HomePage> {
                   itemBuilder: (context, i) {
                     return InkWell(
                       onTap: () {
+                        // نمرر الـ category document id كـ docid إلى صفحة NoteView
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) =>
-                                NoteView(docid: data[i].id, categoryId: '',),
+                            builder: (context) => NoteView(docid: data[i].id),
                           ),
                         );
                       },
@@ -137,7 +132,7 @@ class _HomePageState extends State<HomePage> {
                                 .collection("categories")
                                 .doc(data[i].id)
                                 .delete();
-                            // لا حاجة لعمل pushReplacement هنا لأن الـ StreamBuilder هيلاحظ الحذف أوتوماتيكيا
+                            // StreamBuilder سيلحظ الحذف أوتوماتيكياً
                           },
                         ).show();
                       },
